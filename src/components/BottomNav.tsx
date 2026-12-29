@@ -6,7 +6,7 @@ import {
   Wallet,
 } from 'lucide-react';
 
-export type NavTab = 'home' | 'balances' | 'history' | 'reports' | 'group';
+export type NavTab = 'home' | 'balances' | 'history' | 'reports' | 'group' | 'settings';
 
 interface BottomNavProps {
   activeTab: NavTab;

@@ -15,8 +15,10 @@ create table if not exists public.groups (
   name text not null check (char_length(trim(name)) between 1 and 80),
   invite_code text not null unique default encode(gen_random_bytes(6), 'hex'),
   admin_user_id uuid not null references auth.users(id),
+  co_admin_member_ids uuid[] not null default '{}' check (cardinality(co_admin_member_ids) <= 3),
   pool_holder_member_id uuid,
   weekly_budget_fils bigint check (weekly_budget_fils is null or weekly_budget_fils >= 0),
+  budget_alert_percent integer not null default 80 check (budget_alert_percent between 50 and 100),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -179,10 +181,14 @@ as $$
   select exists (
     select 1
     from public.group_members gm
+    join public.groups g on g.id = gm.group_id
     where gm.group_id = target_group_id
       and gm.user_id = auth.uid()
-      and gm.role = 'admin'
       and gm.left_at is null
+      and (
+        gm.role = 'admin'
+        or gm.id = any(g.co_admin_member_ids)
+      )
   );
 $$;
 

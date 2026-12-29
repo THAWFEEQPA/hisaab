@@ -21,8 +21,10 @@ export function createSeedState(): {
     name: 'Marina Flatmates',
     inviteCode: 'MARINA26',
     adminMemberId: 'm-a',
+    coAdminMemberIds: [],
     poolHolderMemberId: 'm-a',
     weeklyBudgetFils: aedToFils(600),
+    budgetAlertPercent: 80,
     createdAt: '2026-12-01T08:00:00Z',
   };
 

@@ -14,6 +14,7 @@ import type {
   GroupLedgerSummary,
   GroupMember,
   MoneyEntry,
+  UserPreferences,
 } from '../types/hisaab';
 import {
   getDubaiWeekRange,
@@ -33,10 +34,14 @@ import {
 } from '../lib/offlineQueue';
 import type { User } from '@supabase/supabase-js';
 import {
+  canEditMemberName,
   canEditOrDeleteEntry,
   canRecordExpenseAsPayer,
   canRecordPoolRefund,
   canRecordPoolTopUp,
+  canRemoveMember,
+  canToggleCoAdmin,
+  isGroupAdmin,
 } from '../lib/permissions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
@@ -46,12 +51,14 @@ import {
   markMemberLeftInSupabase,
   updateGroupInSupabase,
   updateMemberAvatarInSupabase,
+  updateMemberProfileInSupabase,
   upsertMoneyEntryToSupabase,
 } from '../lib/supabaseService';
 import { createSeedState } from './seedData';
 
 const STORAGE_KEY = 'hisaab_local_state_v1';
 const THEME_KEY = 'hisaab_theme_v1';
+const PREFS_KEY = 'hisaab_prefs_v1';
 
 interface PersistedState {
   group: Group;
@@ -102,6 +109,8 @@ interface HisaabContextValue {
   weeklySpend: ReturnType<typeof calculatePeriodSpend>;
   theme: 'light' | 'dark';
   toggleTheme: () => void;
+  preferences: UserPreferences;
+  updatePreferences: (patch: Partial<UserPreferences>) => void;
   isOnline: boolean;
   pendingSyncCount: number;
   isSupabaseMode: boolean;
@@ -126,8 +135,18 @@ interface HisaabContextValue {
     name?: string;
     poolHolderMemberId?: string;
     weeklyBudgetFils?: Fils | null;
+    budgetAlertPercent?: number;
   }) => void;
+  regenerateInviteCode: () => string;
   addMember: (displayName: string, phone?: string) => void;
+  updateMemberProfile: (
+    memberId: string,
+    patch: { displayName?: string; phone?: string },
+  ) => { ok: boolean; reason?: string };
+  toggleCoAdmin: (
+    targetMemberId: string,
+  ) => { ok: boolean; reason?: string; promoted?: boolean };
+  removeMember: (targetMemberId: string) => { ok: boolean; reason?: string };
   updateMemberAvatar: (memberId: string, avatarUrl: string | undefined) => void;
   leaveGroup: (memberId: string) => { ok: boolean; reason?: string };
   getMemberName: (memberId: string) => string;
@@ -136,13 +155,62 @@ interface HisaabContextValue {
 
 const HisaabContext = createContext<HisaabContextValue | null>(null);
 
+function loadInitialPreferences(): UserPreferences {
+  const defaults: UserPreferences = {
+    themeMode: 'system',
+    defaultSplitPref: 'all',
+    lastSplitMemberIds: [],
+    whatsAppStyle: 'polite',
+  };
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<UserPreferences>;
+      return {
+        themeMode:
+          parsed.themeMode === 'light' ||
+          parsed.themeMode === 'dark' ||
+          parsed.themeMode === 'system'
+            ? parsed.themeMode
+            : defaults.themeMode,
+        defaultSplitPref:
+          parsed.defaultSplitPref === 'last' ? 'last' : 'all',
+        lastSplitMemberIds: Array.isArray(parsed.lastSplitMemberIds)
+          ? parsed.lastSplitMemberIds
+          : [],
+        whatsAppStyle:
+          parsed.whatsAppStyle === 'short' ? 'short' : 'polite',
+      };
+    }
+    const legacyTheme = localStorage.getItem(THEME_KEY);
+    if (legacyTheme === 'dark' || legacyTheme === 'light') {
+      return { ...defaults, themeMode: legacyTheme };
+    }
+  } catch {
+    // ignore
+  }
+  return defaults;
+}
+
 function loadInitialState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
       if (parsed?.group && Array.isArray(parsed.members) && Array.isArray(parsed.entries)) {
-        return parsed;
+        return {
+          ...parsed,
+          group: {
+            ...parsed.group,
+            coAdminMemberIds: Array.isArray(parsed.group.coAdminMemberIds)
+              ? parsed.group.coAdminMemberIds
+              : [],
+            budgetAlertPercent:
+              typeof parsed.group.budgetAlertPercent === 'number'
+                ? parsed.group.budgetAlertPercent
+                : 80,
+          },
+        };
       }
     }
   } catch {
@@ -162,20 +230,33 @@ function generateUuid(): string {
   return `id-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
 }
 
+function generateInviteCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 8; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
 export function HisaabProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedState>(() => loadInitialState());
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+  const [preferences, setPreferences] = useState<UserPreferences>(() =>
+    loadInitialPreferences(),
+  );
+  const [systemDark, setSystemDark] = useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'dark' || saved === 'light') return saved;
-      if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
+      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
     } catch {
-      // default light
+      return false;
     }
-    return 'light';
   });
+  const theme: 'light' | 'dark' =
+    preferences.themeMode === 'system'
+      ? systemDark
+        ? 'dark'
+        : 'light'
+      : preferences.themeMode;
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
@@ -277,7 +358,16 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
     };
   }, [authUser, hasLiveGroup, state.group.id, reloadLiveGroup]);
 
-  // Sync dark mode class on <html>
+  // Listen to OS color scheme changes for 'system' theme mode
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  // Sync dark mode class on <html> and persist preferences
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -287,10 +377,11 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
     }
     try {
       localStorage.setItem(THEME_KEY, theme);
+      localStorage.setItem(PREFS_KEY, JSON.stringify(preferences));
     } catch {
       // ignore
     }
-  }, [theme]);
+  }, [theme, preferences]);
 
   // Persist local state (demo mode cache)
   useEffect(() => {
@@ -340,9 +431,24 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
     };
   }, [authUser, reloadLiveGroup]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  const updatePreferences = useCallback((patch: Partial<UserPreferences>) => {
+    setPreferences((prev) => ({ ...prev, ...patch }));
   }, []);
+
+  const toggleTheme = useCallback(() => {
+    setPreferences((prev) => {
+      const currentEffective =
+        prev.themeMode === 'system'
+          ? systemDark
+            ? 'dark'
+            : 'light'
+          : prev.themeMode;
+      return {
+        ...prev,
+        themeMode: currentEffective === 'light' ? 'dark' : 'light',
+      };
+    });
+  }, [systemDark]);
 
   const setCurrentMemberId = useCallback((id: string) => {
     setState((prev) => ({ ...prev, currentMemberId: id }));
@@ -751,7 +857,12 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
       name?: string;
       poolHolderMemberId?: string;
       weeklyBudgetFils?: Fils | null;
+      budgetAlertPercent?: number;
     }) => {
+      if (!isGroupAdmin(currentMember.id, state.group)) {
+        setError('Only group admins can update group settings.');
+        return;
+      }
       setState((prev) => ({
         ...prev,
         group: {
@@ -765,6 +876,9 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
           ...(patch.weeklyBudgetFils !== undefined
             ? { weeklyBudgetFils: patch.weeklyBudgetFils }
             : {}),
+          ...(patch.budgetAlertPercent !== undefined
+            ? { budgetAlertPercent: patch.budgetAlertPercent }
+            : {}),
         },
       }));
       if (isSupabaseConfigured) {
@@ -773,8 +887,29 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
         });
       }
     },
-    [state.group.id],
+    [state.group, currentMember.id],
   );
+
+  const regenerateInviteCode = useCallback((): string => {
+    const nextCode = generateInviteCode();
+    if (!isGroupAdmin(currentMember.id, state.group)) {
+      setError('Only group admins can regenerate the invite link.');
+      return state.group.inviteCode;
+    }
+    setState((prev) => ({
+      ...prev,
+      group: {
+        ...prev.group,
+        inviteCode: nextCode,
+      },
+    }));
+    if (isSupabaseConfigured) {
+      void updateGroupInSupabase(state.group.id, { inviteCode: nextCode }).catch((err) => {
+        setError(err instanceof Error ? err.message : 'Could not regenerate invite code');
+      });
+    }
+    return nextCode;
+  }, [state.group, currentMember.id]);
 
   const addMember = useCallback(
     (displayName: string, phone?: string) => {
@@ -797,6 +932,121 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
       }));
     },
     [state.group.id],
+  );
+
+  const updateMemberProfile = useCallback(
+    (
+      memberId: string,
+      patch: { displayName?: string; phone?: string },
+    ): { ok: boolean; reason?: string } => {
+      if (!canEditMemberName(currentMember.id, memberId, state.group)) {
+        return {
+          ok: false,
+          reason: 'You can only edit your own profile.',
+        };
+      }
+      const nextName =
+        patch.displayName !== undefined ? patch.displayName.trim() : undefined;
+      if (patch.displayName !== undefined && !nextName) {
+        return { ok: false, reason: 'Name cannot be empty.' };
+      }
+      const nextPhone =
+        patch.phone !== undefined ? patch.phone.trim() || undefined : undefined;
+
+      setState((prev) => ({
+        ...prev,
+        members: prev.members.map((m) =>
+          m.id === memberId
+            ? {
+                ...m,
+                ...(nextName !== undefined ? { displayName: nextName } : {}),
+                ...(patch.phone !== undefined ? { phone: nextPhone } : {}),
+              }
+            : m,
+        ),
+      }));
+      if (isSupabaseConfigured) {
+        void updateMemberProfileInSupabase(memberId, {
+          ...(nextName !== undefined ? { displayName: nextName } : {}),
+          ...(patch.phone !== undefined ? { phone: nextPhone ?? null } : {}),
+        }).catch((err) => {
+          setError(err instanceof Error ? err.message : 'Could not update profile');
+        });
+      }
+      return { ok: true };
+    },
+    [currentMember.id, state.group],
+  );
+
+  const toggleCoAdmin = useCallback(
+    (
+      targetMemberId: string,
+    ): { ok: boolean; reason?: string; promoted?: boolean } => {
+      const check = canToggleCoAdmin(currentMember.id, targetMemberId, state.group);
+      if (!check.allowed) {
+        return { ok: false, reason: check.reason };
+      }
+      const existing = state.group.coAdminMemberIds ?? [];
+      const isAlready = existing.includes(targetMemberId);
+      const nextCoAdmins = isAlready
+        ? existing.filter((id) => id !== targetMemberId)
+        : [...existing, targetMemberId];
+
+      setState((prev) => ({
+        ...prev,
+        group: {
+          ...prev.group,
+          coAdminMemberIds: nextCoAdmins,
+        },
+      }));
+      if (isSupabaseConfigured) {
+        void updateGroupInSupabase(state.group.id, {
+          coAdminMemberIds: nextCoAdmins,
+        }).catch((err) => {
+          setError(err instanceof Error ? err.message : 'Could not update co-admins');
+        });
+      }
+      return { ok: true, promoted: !isAlready };
+    },
+    [currentMember.id, state.group],
+  );
+
+  const removeMember = useCallback(
+    (targetMemberId: string): { ok: boolean; reason?: string } => {
+      const check = canRemoveMember(
+        currentMember.id,
+        targetMemberId,
+        state.group,
+        ledger,
+      );
+      if (!check.allowed) {
+        return { ok: false, reason: check.reason };
+      }
+      const now = new Date().toISOString();
+      const nextCoAdmins = (state.group.coAdminMemberIds ?? []).filter(
+        (id) => id !== targetMemberId,
+      );
+      setState((prev) => ({
+        ...prev,
+        group: {
+          ...prev.group,
+          coAdminMemberIds: nextCoAdmins,
+        },
+        members: prev.members.map((m) =>
+          m.id === targetMemberId ? { ...m, leftAt: now } : m,
+        ),
+      }));
+      if (isSupabaseConfigured) {
+        void markMemberLeftInSupabase(targetMemberId);
+        if (nextCoAdmins.length !== (state.group.coAdminMemberIds ?? []).length) {
+          void updateGroupInSupabase(state.group.id, {
+            coAdminMemberIds: nextCoAdmins,
+          });
+        }
+      }
+      return { ok: true };
+    },
+    [currentMember.id, state.group, ledger],
   );
 
   const updateMemberAvatar = useCallback(
@@ -831,6 +1081,12 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
           nextMembers.find((m) => m.leftAt === null)?.id ?? prev.currentMemberId;
         return {
           ...prev,
+          group: {
+            ...prev.group,
+            coAdminMemberIds: (prev.group.coAdminMemberIds ?? []).filter(
+              (id) => id !== memberId,
+            ),
+          },
           members: nextMembers,
           currentMemberId:
             prev.currentMemberId === memberId
@@ -913,6 +1169,8 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
     weeklySpend,
     theme,
     toggleTheme,
+    preferences,
+    updatePreferences,
     isOnline,
     pendingSyncCount,
     isSupabaseMode: isSupabaseConfigured,
@@ -930,7 +1188,11 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
     confirmSettlement,
     rejectSettlement,
     updateGroupSettings,
+    regenerateInviteCode,
     addMember,
+    updateMemberProfile,
+    toggleCoAdmin,
+    removeMember,
     updateMemberAvatar,
     leaveGroup,
     getMemberName,

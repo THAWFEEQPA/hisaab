@@ -33,14 +33,31 @@ export type AuditAction =
 /** ISO calendar date in Asia/Dubai timezone: YYYY-MM-DD */
 export type DubaiDate = string;
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+export type DefaultSplitPref = 'all' | 'last';
+
+export type WhatsAppReminderStyle = 'polite' | 'short';
+
+export interface UserPreferences {
+  themeMode: ThemeMode;
+  defaultSplitPref: DefaultSplitPref;
+  lastSplitMemberIds: string[];
+  whatsAppStyle: WhatsAppReminderStyle;
+}
+
 export interface Group {
   id: string;
   name: string;
   inviteCode: string;
   adminMemberId: string;
+  /** Up to 3 additional co-admins assigned by an admin */
+  coAdminMemberIds: string[];
   poolHolderMemberId: string;
   /** Optional weekly spending budget in integer fils */
   weeklyBudgetFils: Fils | null;
+  /** Percentage of weekly budget at which to show an alert (e.g. 80, 90, 100) */
+  budgetAlertPercent: number;
   createdAt: string;
 }
 

@@ -19,11 +19,18 @@ function mapGroupRow(row: any): Group {
     name: row.name,
     inviteCode: row.invite_code,
     adminMemberId: '', // resolved from group_members where role === 'admin'
+    coAdminMemberIds: Array.isArray(row.co_admin_member_ids)
+      ? row.co_admin_member_ids
+      : [],
     poolHolderMemberId: row.pool_holder_member_id ?? '',
     weeklyBudgetFils:
       row.weekly_budget_fils !== null && row.weekly_budget_fils !== undefined
         ? Number(row.weekly_budget_fils)
         : null,
+    budgetAlertPercent:
+      typeof row.budget_alert_percent === 'number'
+        ? row.budget_alert_percent
+        : 80,
     createdAt: row.created_at,
   };
 }
@@ -378,6 +385,9 @@ export async function updateGroupInSupabase(
     name?: string;
     poolHolderMemberId?: string;
     weeklyBudgetFils?: Fils | null;
+    budgetAlertPercent?: number;
+    coAdminMemberIds?: string[];
+    inviteCode?: string;
   },
 ): Promise<void> {
   if (!supabase) return;
@@ -387,6 +397,11 @@ export async function updateGroupInSupabase(
     payload.pool_holder_member_id = patch.poolHolderMemberId;
   if (patch.weeklyBudgetFils !== undefined)
     payload.weekly_budget_fils = patch.weeklyBudgetFils;
+  if (patch.budgetAlertPercent !== undefined)
+    payload.budget_alert_percent = patch.budgetAlertPercent;
+  if (patch.coAdminMemberIds !== undefined)
+    payload.co_admin_member_ids = patch.coAdminMemberIds;
+  if (patch.inviteCode !== undefined) payload.invite_code = patch.inviteCode;
 
   const { error } = await supabase
     .from('groups')
@@ -395,16 +410,34 @@ export async function updateGroupInSupabase(
   if (error) throw error;
 }
 
+export async function updateMemberProfileInSupabase(
+  memberId: string,
+  patch: {
+    displayName?: string;
+    phone?: string | null;
+    avatarUrl?: string | null;
+  },
+): Promise<void> {
+  if (!supabase) return;
+  const payload: Record<string, unknown> = {};
+  if (patch.displayName !== undefined) payload.display_name = patch.displayName;
+  if (patch.phone !== undefined) payload.phone = patch.phone;
+  if (patch.avatarUrl !== undefined) payload.avatar_url = patch.avatarUrl;
+
+  const { error } = await supabase
+    .from('group_members')
+    .update(payload)
+    .eq('id', memberId);
+  if (error) throw error;
+}
+
 export async function updateMemberAvatarInSupabase(
   memberId: string,
   avatarUrl: string | undefined,
 ): Promise<void> {
-  if (!supabase) return;
-  const { error } = await supabase
-    .from('group_members')
-    .update({ avatar_url: avatarUrl ?? null })
-    .eq('id', memberId);
-  if (error) throw error;
+  await updateMemberProfileInSupabase(memberId, {
+    avatarUrl: avatarUrl ?? null,
+  });
 }
 
 export async function markMemberLeftInSupabase(memberId: string): Promise<void> {

@@ -53,8 +53,16 @@ const QUICK_SHOPS = ['Carrefour', 'Lulu', 'Spinneys', 'Noon', 'Al Mallah', 'Al B
 const NUMPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'BACK'];
 
 export function AddEntrySheet({ isOpen, onClose, onSaved }: AddEntrySheetProps) {
-  const { group, activeMembers, currentMember, ledger, addEntry, getMemberName } =
-    useHisaab();
+  const {
+    group,
+    activeMembers,
+    currentMember,
+    ledger,
+    preferences,
+    updatePreferences,
+    addEntry,
+    getMemberName,
+  } = useHisaab();
 
   const myBalanceFils =
     ledger.memberBalances.find((m) => m.memberId === currentMember.id)
@@ -111,7 +119,12 @@ export function AddEntrySheet({ isOpen, onClose, onSaved }: AddEntrySheetProps) 
     setEntryDate(getTodayDubai());
     setPaidBy({ kind: 'member', memberId: currentMember.id });
     setSplitMethod('equal');
-    setSelectedMemberIds(activeMembers.map((m) => m.id));
+    const activeIds = activeMembers.map((m) => m.id);
+    const remembered =
+      preferences.defaultSplitPref === 'last'
+        ? preferences.lastSplitMemberIds.filter((id) => activeIds.includes(id))
+        : [];
+    setSelectedMemberIds(remembered.length > 0 ? remembered : activeIds);
     setExactInputs({});
     const defaultWeights: Record<string, number> = {};
     for (const m of activeMembers) defaultWeights[m.id] = 1;
@@ -126,7 +139,13 @@ export function AddEntrySheet({ isOpen, onClose, onSaved }: AddEntrySheetProps) 
     );
     setToMemberId(currentMember.id);
     setFormError(null);
-  }, [isOpen, currentMember.id, activeMembers]);
+  }, [
+    isOpen,
+    currentMember.id,
+    activeMembers,
+    preferences.defaultSplitPref,
+    preferences.lastSplitMemberIds,
+  ]);
 
   const amountFils = useMemo(() => {
     if (!amountStr) return 0;
@@ -244,6 +263,8 @@ export function AddEntrySheet({ isOpen, onClose, onSaved }: AddEntrySheetProps) 
         receiptUrl: receiptPreview,
         note: note.trim() || undefined,
       });
+
+      updatePreferences({ lastSplitMemberIds: selectedMemberIds });
 
       onSaved?.(`Saved ${resolvedTitle} (${formatAed(amountFils)})`);
       onClose();

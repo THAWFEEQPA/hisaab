@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sun, WifiOff } from 'lucide-react';
+import { Moon, Settings, Sun, WifiOff } from 'lucide-react';
 import { AddEntrySheet } from './components/AddEntrySheet';
 import { AuthOnboarding } from './components/AuthOnboarding';
 import { BalancesScreen } from './components/BalancesScreen';
 import { BottomNav, type NavTab } from './components/BottomNav';
-import { GroupScreen } from './components/GroupScreen';
 import { HistoryScreen } from './components/HistoryScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { MemberAvatar } from './components/MemberAvatar';
 import { ReportsScreen } from './components/ReportsScreen';
+import { SettingsScreen } from './components/SettingsScreen';
 import { HisaabProvider, useHisaab } from './store/HisaabContext';
 
 export function getMemberInitials(name: string): string {
@@ -40,8 +40,12 @@ const TAB_HEADER_META: Record<
     title: () => 'Weekly Reports',
   },
   group: {
-    subtitle: (groupName) => `${groupName} · AED`,
-    title: () => 'Group & Invite',
+    subtitle: (groupName, count) => `${groupName} · ${count} friends`,
+    title: () => 'Settings',
+  },
+  settings: {
+    subtitle: (groupName, count) => `${groupName} · ${count} friends`,
+    title: () => 'Settings',
   },
 };
 
@@ -77,6 +81,7 @@ function HisaabShell() {
   };
 
   const headerMeta = TAB_HEADER_META[activeTab];
+  const isSettingsActive = activeTab === 'settings' || activeTab === 'group';
 
   return (
     <div className="min-h-dvh bg-[var(--color-canvas)] text-[var(--color-ink)]">
@@ -110,16 +115,31 @@ function HisaabShell() {
             </button>
 
             <button
+              id="nav-settings"
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              aria-label="Settings"
+              aria-current={isSettingsActive ? 'page' : undefined}
+              className={`inline-flex h-[44px] w-[44px] items-center justify-center rounded-full border transition-colors ${
+                isSettingsActive
+                  ? 'border-[var(--color-teal-primary)] bg-[var(--color-teal-primary)] text-white shadow-sm'
+                  : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+              }`}
+            >
+              <Settings className="h-5 w-5" />
+            </button>
+
+            <button
               id="nav-group"
               type="button"
-              onClick={() => setActiveTab('group')}
-              aria-label="Profile, group and invite settings"
+              onClick={() => setActiveTab('settings')}
+              aria-label="Profile and settings"
               className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full overflow-hidden transition-transform active:scale-95"
             >
               <MemberAvatar
                 member={currentMember}
                 size="md"
-                variant={activeTab === 'group' ? 'primary' : 'soft'}
+                variant={isSettingsActive ? 'primary' : 'soft'}
               />
             </button>
           </div>
@@ -153,8 +173,8 @@ function HisaabShell() {
 
         {activeTab === 'reports' && <ReportsScreen onNotify={showToast} />}
 
-        {activeTab === 'group' && (
-          <GroupScreen
+        {(activeTab === 'settings' || activeTab === 'group') && (
+          <SettingsScreen
             onNotify={showToast}
             onNavigateBalances={() => setActiveTab('balances')}
           />

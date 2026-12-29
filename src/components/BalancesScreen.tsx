@@ -22,11 +22,17 @@ function buildWhatsAppReminderUrl(
   amountFils: number,
   groupName: string,
   fromPoolCash: boolean,
+  style: 'polite' | 'short',
 ): string {
   const amountText = formatAed(amountFils);
-  const message = fromPoolCash
-    ? `Hi ${payerName}, friendly Hisaab reminder for ${groupName}: please hand over ${amountText} from pool cash to ${receiverName}. Thanks!`
-    : `Hi ${payerName}, friendly Hisaab reminder for ${groupName}: ${amountText} to ${receiverName} to settle up. Thanks!`;
+  const message =
+    style === 'short'
+      ? fromPoolCash
+        ? `Hisaab (${groupName}): ${amountText} pool cash to ${receiverName}.`
+        : `Hisaab (${groupName}): ${amountText} to ${receiverName}.`
+      : fromPoolCash
+        ? `Hi ${payerName}, friendly Hisaab reminder for ${groupName}: please hand over ${amountText} from pool cash to ${receiverName}. Thanks!`
+        : `Hi ${payerName}, friendly Hisaab reminder for ${groupName}: ${amountText} to ${receiverName} to settle up. Thanks!`;
 
   const digits = payerPhone ? payerPhone.replace(/[^\d]/g, '') : '';
   const base = digits ? `https://wa.me/${digits}` : 'https://wa.me/';
@@ -39,6 +45,7 @@ export function BalancesScreen({ onNotify }: BalancesScreenProps) {
     members,
     currentMember,
     ledger,
+    preferences,
     addEntry,
     confirmSettlement,
     rejectSettlement,
@@ -231,6 +238,7 @@ export function BalancesScreen({ onNotify }: BalancesScreenProps) {
                 transfer.amountFils,
                 group.name,
                 transfer.fromPoolCash,
+                preferences.whatsAppStyle,
               );
 
               return (
