@@ -240,7 +240,7 @@ export function ReportsScreen({ onNotify }: ReportsScreenProps) {
       {/* By Category Card */}
       <section
         aria-label="Spend by category"
-        className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4"
+        className="glossy-orange-box rounded-2xl p-4"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-[17px] font-bold text-[var(--color-ink)]">
@@ -300,7 +300,7 @@ export function ReportsScreen({ onNotify }: ReportsScreenProps) {
       {/* Per-Person Weekly Share Card */}
       <section
         aria-label="Per-person share"
-        className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4"
+        className="glossy-orange-box rounded-2xl p-4"
       >
         <h2 className="text-[17px] font-bold text-[var(--color-ink)]">
           Per-Person {periodMode === 'weekly' ? 'Weekly' : 'Monthly'} Share
@@ -344,7 +344,7 @@ export function ReportsScreen({ onNotify }: ReportsScreenProps) {
       {report.byShop.length > 0 && (
         <section
           aria-label="Spend by shop"
-          className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4"
+          className="glossy-orange-box rounded-2xl p-4"
         >
           <h2 className="text-[17px] font-bold text-[var(--color-ink)]">
             By Shop
@@ -356,7 +356,7 @@ export function ReportsScreen({ onNotify }: ReportsScreenProps) {
                 className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <Store className="h-4 w-4 shrink-0 text-[var(--color-teal-primary)]" />
+                  <Store className="glossy-orange-svg h-4 w-4 shrink-0" />
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold text-[var(--color-ink)]">
                       {row.shop}

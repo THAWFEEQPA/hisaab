@@ -69,21 +69,27 @@ export function BalancesScreen({ onNotify }: BalancesScreenProps) {
     );
 
   const handleMarkAsPaid = (transfer: SettleUpTransfer) => {
-    addEntry({
-      type: 'settlement',
-      amountFils: transfer.amountFils,
-      fromMemberId: transfer.fromMemberId,
-      toMemberId: transfer.toMemberId,
-      entryDate: getTodayDubai(),
-      note: transfer.fromPoolCash
-        ? 'Pool cash handover via Settle Up'
-        : 'Recorded via Settle Up',
-    });
+    try {
+      addEntry({
+        type: 'settlement',
+        amountFils: transfer.amountFils,
+        fromMemberId: transfer.fromMemberId,
+        toMemberId: transfer.toMemberId,
+        entryDate: getTodayDubai(),
+        note: transfer.fromPoolCash
+          ? 'Pool cash handover via Settle Up'
+          : 'Recorded via Settle Up',
+      });
 
-    const payerName = getMemberName(transfer.fromMemberId);
-    onNotify(
-      `Marked ${formatAed(transfer.amountFils)} received from ${payerName}`,
-    );
+      const payerName = getMemberName(transfer.fromMemberId);
+      onNotify(
+        `Marked ${formatAed(transfer.amountFils)} received from ${payerName}`,
+      );
+    } catch (err) {
+      onNotify(
+        err instanceof Error ? err.message : 'Could not mark payment as paid',
+      );
+    }
   };
 
   return (
@@ -354,7 +360,7 @@ export function BalancesScreen({ onNotify }: BalancesScreenProps) {
             return (
               <li
                 key={row.memberId}
-                className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4"
+                className="glossy-orange-box rounded-2xl p-4"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">

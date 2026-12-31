@@ -415,9 +415,9 @@ export function HistoryScreen({ onNotify }: HistoryScreenProps) {
 
           {/* Entries Cards */}
           {filteredEntries.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-7 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)]">
-                <Filter className="h-5 w-5" />
+            <div className="glossy-orange-box rounded-2xl p-7 text-center">
+              <div className="glossy-orange-icon mx-auto flex h-11 w-11 items-center justify-center rounded-full">
+                <Filter className="glossy-orange-svg h-5 w-5" />
               </div>
               <h3 className="mt-3 text-base font-bold text-[var(--color-ink)]">
                 {hasActiveFilters ? 'No matching entries' : 'No history yet'}
@@ -446,7 +446,7 @@ export function HistoryScreen({ onNotify }: HistoryScreenProps) {
                     <button
                       type="button"
                       onClick={() => setEditingEntry(entry)}
-                      className="w-full rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 text-left transition-colors hover:bg-[var(--color-surface-muted)]/40"
+                      className="glossy-orange-box w-full rounded-2xl p-4 text-left"
                     >
                       <HistoryEntryCardBody
                         entry={entry}
@@ -465,7 +465,7 @@ export function HistoryScreen({ onNotify }: HistoryScreenProps) {
         /* Visible Group Change Log */
         <section aria-label="Change log" className="flex flex-col gap-3">
           {auditLogs.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 text-center text-sm text-[var(--color-ink-secondary)]">
+            <div className="glossy-orange-box rounded-2xl p-6 text-center text-sm text-[var(--color-ink-secondary)]">
               No changes logged yet.
             </div>
           ) : (
@@ -473,7 +473,7 @@ export function HistoryScreen({ onNotify }: HistoryScreenProps) {
               {auditLogs.map((log) => (
                 <li
                   key={log.id}
-                  className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4"
+                  className="glossy-orange-box rounded-2xl p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -535,8 +535,8 @@ function HistoryEntryCardBody({
       <div className="flex flex-col gap-2.5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[var(--color-teal-soft)] text-[var(--color-on-teal-soft)]">
-              <Icon className="h-5 w-5" />
+            <span className="glossy-orange-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl">
+              <Icon className="glossy-orange-svg h-5 w-5" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-[16px] font-bold text-[var(--color-ink)]">
@@ -605,11 +605,11 @@ function HistoryEntryCardBody({
       <div className="flex flex-col gap-2.5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[var(--color-teal-soft)] text-[var(--color-on-teal-soft)]">
+            <span className="glossy-orange-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl">
               {isTopup ? (
-                <ArrowDownLeft className="h-5 w-5" />
+                <ArrowDownLeft className="glossy-orange-svg h-5 w-5" />
               ) : (
-                <ArrowUpRight className="h-5 w-5" />
+                <ArrowUpRight className="glossy-orange-svg h-5 w-5" />
               )}
             </span>
             <div className="min-w-0">
@@ -654,8 +654,8 @@ function HistoryEntryCardBody({
     <div className="flex flex-col gap-2.5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl bg-[var(--color-teal-soft)] text-[var(--color-on-teal-soft)]">
-            <ArrowRightLeft className="h-5 w-5" />
+          <span className="glossy-orange-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl">
+            <ArrowRightLeft className="glossy-orange-svg h-5 w-5" />
           </span>
           <div className="min-w-0">
             <p className="text-[16px] font-bold text-[var(--color-ink)]">

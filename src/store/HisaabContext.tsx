@@ -631,7 +631,14 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
 
       return entry;
     },
-    [state.group.id, currentMember.id, getMemberName, isOnline],
+    [
+      state.group,
+      currentMember.id,
+      currentMember.displayName,
+      ledger,
+      getMemberName,
+      isOnline,
+    ],
   );
 
   const confirmSettlement = useCallback(
