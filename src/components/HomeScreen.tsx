@@ -633,9 +633,9 @@ export function HomeScreen({
         </div>
 
         {recentEntries.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-8 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-teal-soft)] text-[var(--color-on-teal-soft)]">
-              <Receipt className="h-6 w-6" />
+          <div className="glossy-orange-box rounded-2xl p-8 text-center">
+            <div className="glossy-orange-icon mx-auto flex h-12 w-12 items-center justify-center rounded-full">
+              <Receipt className="glossy-orange-svg h-6 w-6" />
             </div>
             <h3 className="mt-3 text-base font-semibold text-[var(--color-ink)]">
               No entries yet
@@ -699,11 +699,11 @@ function RecentEntryCard({
       <button
         type="button"
         onClick={onClick}
-        className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3.5 text-left transition-colors hover:bg-[var(--color-surface-muted)]/50"
+        className="glossy-orange-box flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--color-teal-soft)] text-[var(--color-on-teal-soft)]">
-            <Icon className="h-5 w-5" />
+          <span className="glossy-orange-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full">
+            <Icon className="glossy-orange-svg h-5 w-5" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-[16px] font-semibold text-[var(--color-ink)]">
@@ -739,11 +739,11 @@ function RecentEntryCard({
       <button
         type="button"
         onClick={onClick}
-        className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3.5 text-left"
+        className="glossy-orange-box flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--color-receive-soft)] text-[var(--color-receive)]">
-            <ArrowDownLeft className="h-5 w-5" />
+          <span className="glossy-orange-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full">
+            <ArrowDownLeft className="glossy-orange-svg h-5 w-5" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-[16px] font-semibold text-[var(--color-ink)]">
@@ -771,11 +771,11 @@ function RecentEntryCard({
       <button
         type="button"
         onClick={onClick}
-        className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3.5 text-left"
+        className="glossy-orange-box flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
-            <ArrowUpRight className="h-5 w-5" />
+          <span className="glossy-orange-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full">
+            <ArrowUpRight className="glossy-orange-svg h-5 w-5" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-[16px] font-semibold text-[var(--color-ink)]">
@@ -802,11 +802,11 @@ function RecentEntryCard({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3.5 text-left"
+      className="glossy-orange-box flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--color-teal-soft)] text-[var(--color-on-teal-soft)]">
-          <ArrowRightLeft className="h-5 w-5" />
+        <span className="glossy-orange-icon inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full">
+          <ArrowRightLeft className="glossy-orange-svg h-5 w-5" />
         </span>
         <div className="min-w-0">
           <p className="truncate text-[16px] font-semibold text-[var(--color-ink)]">
