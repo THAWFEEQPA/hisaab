@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Moon, Settings, Sun, WifiOff } from 'lucide-react';
 import { AddEntrySheet } from './components/AddEntrySheet';
+import { AddMemberSheet } from './components/AddMemberSheet';
 import { AuthOnboarding } from './components/AuthOnboarding';
 import { BalancesScreen } from './components/BalancesScreen';
 import { BottomNav, type NavTab } from './components/BottomNav';
@@ -28,23 +29,28 @@ const TAB_HEADER_META: Record<
     title: (groupName) => groupName,
   },
   balances: {
-    subtitle: (groupName, count) => `${groupName} · ${count} friends`,
+    subtitle: (groupName, count) =>
+      `${groupName} · ${count} ${count === 1 ? 'member' : 'friends'}`,
     title: () => 'Balances & Settle Up',
   },
   history: {
-    subtitle: (groupName, count) => `${groupName} · ${count} friends`,
+    subtitle: (groupName, count) =>
+      `${groupName} · ${count} ${count === 1 ? 'member' : 'friends'}`,
     title: () => 'History & Change Log',
   },
   reports: {
-    subtitle: (groupName, count) => `${groupName} · ${count} friends`,
+    subtitle: (groupName, count) =>
+      `${groupName} · ${count} ${count === 1 ? 'member' : 'friends'}`,
     title: () => 'Weekly Reports',
   },
   group: {
-    subtitle: (groupName, count) => `${groupName} · ${count} friends`,
+    subtitle: (groupName, count) =>
+      `${groupName} · ${count} ${count === 1 ? 'member' : 'friends'}`,
     title: () => 'Settings',
   },
   settings: {
-    subtitle: (groupName, count) => `${groupName} · ${count} friends`,
+    subtitle: (groupName, count) =>
+      `${groupName} · ${count} ${count === 1 ? 'member' : 'friends'}`,
     title: () => 'Settings',
   },
 };
@@ -63,6 +69,7 @@ function HisaabShell() {
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -163,6 +170,7 @@ function HisaabShell() {
         {activeTab === 'home' && (
           <HomeScreen
             onOpenAdd={() => setIsAddOpen(true)}
+            onOpenAddMember={() => setIsAddMemberOpen(true)}
             onNavigateTab={(tab) => setActiveTab(tab)}
           />
         )}
@@ -201,6 +209,12 @@ function HisaabShell() {
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         onSaved={showToast}
+      />
+
+      <AddMemberSheet
+        isOpen={isAddMemberOpen}
+        onClose={() => setIsAddMemberOpen(false)}
+        onAdded={showToast}
       />
     </div>
   );

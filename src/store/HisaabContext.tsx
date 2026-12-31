@@ -47,6 +47,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   createSupabaseGroup,
   fetchUserGroupBundle,
+  insertGroupMemberInSupabase,
   joinSupabaseGroupByCode,
   markMemberLeftInSupabase,
   updateGroupInSupabase,
@@ -56,7 +57,7 @@ import {
 } from '../lib/supabaseService';
 import { createSeedState } from './seedData';
 
-const STORAGE_KEY = 'hisaab_local_state_v1';
+const STORAGE_KEY = 'hisaab_local_state_v2';
 const THEME_KEY = 'hisaab_theme_v1';
 const PREFS_KEY = 'hisaab_prefs_v1';
 
@@ -917,7 +918,7 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
       if (!trimmed) return;
       const now = new Date().toISOString();
       const newMember: GroupMember = {
-        id: `m-${generateUuid().slice(0, 8)}`,
+        id: generateUuid(),
         groupId: state.group.id,
         userId: null,
         displayName: trimmed,
@@ -930,6 +931,13 @@ export function HisaabProvider({ children }: { children: ReactNode }) {
         ...prev,
         members: [...prev.members, newMember],
       }));
+      if (isSupabaseConfigured) {
+        void insertGroupMemberInSupabase(newMember).catch((err) => {
+          setError(
+            err instanceof Error ? err.message : 'Could not save new member',
+          );
+        });
+      }
     },
     [state.group.id],
   );

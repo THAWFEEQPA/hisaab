@@ -736,41 +736,39 @@ export function SettingsScreen({
             })}
           </div>
 
-          {/* Add Member Form (Admin only) */}
-          {isAdmin && (
-            <div className="mt-4 border-t border-[var(--color-border-subtle)] pt-3.5">
-              <p className="text-[13px] font-semibold text-[var(--color-ink)]">
-                Add a Friend Directly
-              </p>
-              <div className="mt-2 flex flex-col gap-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={newMemberName}
-                    onChange={(e) => setNewMemberName(e.target.value)}
-                    placeholder="Friend's name"
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-3 text-[14px] text-[var(--color-ink)] outline-none focus:border-[var(--color-teal-primary)]"
-                  />
-                  <input
-                    type="tel"
-                    value={newMemberPhone}
-                    onChange={(e) => setNewMemberPhone(e.target.value)}
-                    placeholder="+971 50..."
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-3 text-[14px] text-[var(--color-ink)] outline-none focus:border-[var(--color-teal-primary)]"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddMember}
-                  disabled={!newMemberName.trim()}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--color-teal-primary)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-teal-hover)] disabled:opacity-50"
-                >
-                  <UserPlus className="h-4 w-4" />
-                  Add Member
-                </button>
+          {/* Add Member Form (Available to all members) */}
+          <div className="mt-4 border-t border-[var(--color-border-subtle)] pt-3.5">
+            <p className="text-[13px] font-semibold text-[var(--color-ink)]">
+              Add a New Member
+            </p>
+            <div className="mt-2 flex flex-col gap-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={newMemberName}
+                  onChange={(e) => setNewMemberName(e.target.value)}
+                  placeholder="Friend's name"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-3 text-[14px] text-[var(--color-ink)] outline-none focus:border-[var(--color-teal-primary)]"
+                />
+                <input
+                  type="tel"
+                  value={newMemberPhone}
+                  onChange={(e) => setNewMemberPhone(e.target.value)}
+                  placeholder="+971 50..."
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-3 text-[14px] text-[var(--color-ink)] outline-none focus:border-[var(--color-teal-primary)]"
+                />
               </div>
+              <button
+                type="button"
+                onClick={handleAddMember}
+                disabled={!newMemberName.trim()}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--color-teal-primary)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-teal-hover)] disabled:opacity-50"
+              >
+                <UserPlus className="h-4 w-4" />
+                Add Member
+              </button>
             </div>
-          )}
+          </div>
 
           {removedMembers.length > 0 && (
             <p className="mt-3 text-[12px] text-[var(--color-ink-secondary)]">

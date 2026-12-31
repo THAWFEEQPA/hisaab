@@ -27,6 +27,7 @@ import type { ExpenseCategory, MoneyEntry } from '../types/hisaab';
 
 interface HomeScreenProps {
   onOpenAdd: () => void;
+  onOpenAddMember: () => void;
   onNavigateTab: (tab: 'balances' | 'history' | 'reports' | 'group') => void;
 }
 
@@ -41,7 +42,11 @@ const CATEGORY_ICONS: Record<ExpenseCategory, typeof ShoppingBasket> = {
 
 const CIRCUMFERENCE = 2 * Math.PI * 38; // ~238.76
 
-export function HomeScreen({ onOpenAdd, onNavigateTab }: HomeScreenProps) {
+export function HomeScreen({
+  onOpenAdd,
+  onOpenAddMember,
+  onNavigateTab,
+}: HomeScreenProps) {
   const {
     group,
     members,
@@ -91,9 +96,8 @@ export function HomeScreen({ onOpenAdd, onNavigateTab }: HomeScreenProps) {
       ? Math.max(10, (topCategories[1].percent / 100) * CIRCUMFERENCE)
       : 0;
 
-  const otherFriends = activeMembers
-    .filter((m) => m.id !== currentMember.id)
-    .slice(0, 3);
+  const otherFriends = activeMembers.filter((m) => m.id !== currentMember.id);
+  const dockMembers = otherFriends.length > 0 ? otherFriends : [currentMember];
 
   const [tilt, setTilt] = useState({ rx: 4, ry: -3 });
 
@@ -158,7 +162,8 @@ export function HomeScreen({ onOpenAdd, onNavigateTab }: HomeScreenProps) {
         <article className="stitch-hero-card flex flex-col gap-4 rounded-2xl p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[14px] font-medium text-white/90">
-              Net Balance · {activeMembers.length} Friends
+              Net Balance · {activeMembers.length}{' '}
+              {activeMembers.length === 1 ? 'Member' : 'Friends'}
             </span>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-semibold ${
@@ -283,11 +288,13 @@ export function HomeScreen({ onOpenAdd, onNavigateTab }: HomeScreenProps) {
           </span>
         </div>
         <div className="liquid-glass-dock rounded-[24px] px-3 py-3.5">
-          <div className="relative z-10 grid grid-cols-5 gap-2 text-center">
+          <div className="no-scrollbar relative z-10 flex items-center justify-around gap-3 overflow-x-auto text-center">
             <button
+              id="home-add-member-btn"
               type="button"
-              onClick={onOpenAdd}
-              className="group flex flex-col items-center gap-1.5"
+              onClick={onOpenAddMember}
+              aria-label="Add new member"
+              className="group flex w-[62px] shrink-0 flex-col items-center gap-1.5"
             >
               <span className="liquid-glass-orb inline-flex h-[50px] w-[50px] items-center justify-center rounded-full text-[var(--color-teal-primary)]">
                 <Plus className="h-5 w-5 stroke-[2.5]" />
@@ -297,12 +304,12 @@ export function HomeScreen({ onOpenAdd, onNavigateTab }: HomeScreenProps) {
               </span>
             </button>
 
-            {otherFriends.map((friend) => (
+            {dockMembers.map((friend) => (
               <button
                 key={friend.id}
                 type="button"
                 onClick={() => onNavigateTab('balances')}
-                className="group flex flex-col items-center gap-1.5"
+                className="group flex w-[62px] shrink-0 flex-col items-center gap-1.5"
               >
                 <span className="liquid-glass-orb inline-flex h-[50px] w-[50px] items-center justify-center overflow-hidden rounded-full text-[15px] font-bold text-[var(--color-teal-primary)]">
                   {friend.avatarUrl ? (
@@ -321,7 +328,9 @@ export function HomeScreen({ onOpenAdd, onNavigateTab }: HomeScreenProps) {
                   )}
                 </span>
                 <span className="w-full truncate text-[12px] font-semibold text-[var(--color-ink)]">
-                  {friend.displayName}
+                  {friend.id === currentMember.id
+                    ? friend.displayName.split(/\s+/)[0]
+                    : friend.displayName}
                 </span>
               </button>
             ))}
@@ -329,7 +338,7 @@ export function HomeScreen({ onOpenAdd, onNavigateTab }: HomeScreenProps) {
             <button
               type="button"
               onClick={() => onNavigateTab('balances')}
-              className="group flex flex-col items-center gap-1.5"
+              className="group flex w-[62px] shrink-0 flex-col items-center gap-1.5"
             >
               <span className="liquid-glass-orb inline-flex h-[50px] w-[50px] items-center justify-center rounded-full text-[14px] font-bold text-[var(--color-teal-primary)]">
                 PL

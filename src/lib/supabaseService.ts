@@ -440,6 +440,21 @@ export async function updateMemberAvatarInSupabase(
   });
 }
 
+export async function insertGroupMemberInSupabase(
+  member: Pick<GroupMember, 'id' | 'groupId' | 'displayName' | 'phone'>,
+): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.from('group_members').insert({
+    id: member.id,
+    group_id: member.groupId,
+    user_id: null,
+    display_name: member.displayName,
+    phone: member.phone ?? null,
+    role: 'member',
+  });
+  if (error) throw error;
+}
+
 export async function markMemberLeftInSupabase(memberId: string): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase

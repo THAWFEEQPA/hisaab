@@ -261,11 +261,11 @@ create policy "Members can view members in their groups"
   on public.group_members for select
   using (public.is_active_group_member(group_id));
 
-create policy "Members can join or admin can add members"
+create policy "Members can join or any active member can add members"
   on public.group_members for insert
   with check (
     user_id = auth.uid()
-    or public.is_group_admin(group_id)
+    or public.is_active_group_member(group_id)
   );
 
 create policy "Members can update own profile or admin can update members"
